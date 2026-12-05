@@ -232,7 +232,7 @@ impl<'ctx> GlobalValue<'ctx> {
     }
 
     /// Gets a `Comdat` assigned to this `GlobalValue`, if any.
-    pub fn get_comdat(self) -> Option<Comdat> {
+    pub fn get_comdat(self) -> Option<Comdat<'ctx>> {
         use llvm_sys::comdat::LLVMGetComdat;
 
         let comdat_ptr = unsafe { LLVMGetComdat(self.as_value_ref()) };
@@ -245,7 +245,7 @@ impl<'ctx> GlobalValue<'ctx> {
     }
 
     /// Assigns a `Comdat` to this `GlobalValue`.
-    pub fn set_comdat(self, comdat: Comdat) {
+    pub fn set_comdat(self, comdat: Comdat<'ctx>) {
         use llvm_sys::comdat::LLVMSetComdat;
 
         unsafe { LLVMSetComdat(self.as_value_ref(), comdat.as_mut_ptr()) }
