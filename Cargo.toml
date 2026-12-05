@@ -14,6 +14,8 @@ edition = "2024"
 [features]
 default = ["target-all"]
 typed-pointers = []
+# Implied by the LLVM 18+ features; enables the `orc2` module. Do not enable directly.
+orc2 = []
 
 # Please update internal_macros::FEATURE_VERSIONS when adding a new LLVM version
 llvm12-0 = ["llvm-sys-120", "typed-pointers"]
@@ -22,12 +24,12 @@ llvm14-0 = ["llvm-sys-140", "typed-pointers"]
 llvm15-0 = ["llvm-sys-150"]
 llvm16-0 = ["llvm-sys-160"]
 llvm17-0 = ["llvm-sys-170"]
-llvm18-1 = ["llvm-sys-181"]
-llvm19-1 = ["llvm-sys-191"]
-llvm20-1 = ["llvm-sys-201"]
-llvm21-1 = ["llvm-sys-211"]
-llvm22-1 = ["llvm-sys-221"]
-llvm23-1 = ["llvm-sys-231"]
+llvm18-1 = ["llvm-sys-181", "orc2"]
+llvm19-1 = ["llvm-sys-191", "orc2"]
+llvm20-1 = ["llvm-sys-201", "orc2"]
+llvm21-1 = ["llvm-sys-211", "orc2"]
+llvm22-1 = ["llvm-sys-221", "orc2"]
+llvm23-1 = ["llvm-sys-231", "orc2"]
 
 # Don't link against LLVM libraries. This is useful if another dependency is
 # installing LLVM. See llvm-sys for more details. We can't enable a single
@@ -187,3 +189,8 @@ features = ["llvm23-1-no-llvm-linking"]
 
 [badges]
 codecov = { repository = "TheDan64/inkwell" }
+
+# ORC2 examples only exist for LLVM 18+.
+[[example]]
+name = "orc2"
+required-features = ["orc2"]

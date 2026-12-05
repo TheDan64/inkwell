@@ -15,6 +15,8 @@ mod test_intrinsics;
 mod test_memory_buffer;
 mod test_module;
 mod test_object_file;
+#[cfg(feature = "orc2")]
+mod test_orc2;
 #[cfg(not(any(
     feature = "llvm17-0",
     feature = "llvm18-1",
