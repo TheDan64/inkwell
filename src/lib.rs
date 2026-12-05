@@ -36,6 +36,10 @@ pub mod memory_manager;
 #[deny(missing_docs)]
 pub mod module;
 pub mod object_file;
+// `orc2` is implied by every LLVM 18+ feature (see Cargo.toml); `#[llvm_versions]` cannot gate a
+// file module (rust-lang/rust#54727).
+#[cfg(feature = "orc2")]
+pub mod orc2;
 pub mod passes;
 pub mod targets;
 pub mod types;
