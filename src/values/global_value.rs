@@ -2,10 +2,10 @@ use llvm_sys::core::LLVMGlobalSetMetadata;
 
 use llvm_sys::core::{
     LLVMDeleteGlobal, LLVMGetAlignment, LLVMGetDLLStorageClass, LLVMGetInitializer, LLVMGetLinkage, LLVMGetNextGlobal,
-    LLVMGetPreviousGlobal, LLVMGetThreadLocalMode, LLVMGetVisibility, LLVMIsDeclaration, LLVMIsExternallyInitialized,
-    LLVMIsGlobalConstant, LLVMIsThreadLocal, LLVMSetAlignment, LLVMSetDLLStorageClass, LLVMSetExternallyInitialized,
-    LLVMSetGlobalConstant, LLVMSetInitializer, LLVMSetLinkage, LLVMSetThreadLocal, LLVMSetThreadLocalMode,
-    LLVMSetVisibility,
+    LLVMGetPreviousGlobal, LLVMGetThreadLocalMode, LLVMGetVisibility, LLVMIsAGlobalVariable, LLVMIsDeclaration,
+    LLVMIsExternallyInitialized, LLVMIsGlobalConstant, LLVMIsThreadLocal, LLVMSetAlignment, LLVMSetDLLStorageClass,
+    LLVMSetExternallyInitialized, LLVMSetGlobalConstant, LLVMSetInitializer, LLVMSetLinkage, LLVMSetThreadLocal,
+    LLVMSetThreadLocalMode, LLVMSetVisibility,
 };
 
 use llvm_sys::LLVMThreadLocalMode;
@@ -109,16 +109,45 @@ impl<'ctx> GlobalValue<'ctx> {
         unsafe { LLVMSetInitializer(self.as_value_ref(), value.as_value_ref()) }
     }
 
+    /// Whether this global is a global variable (as opposed to e.g. a function).
+    ///
+    /// LLVM's thread local accessors cast their argument to a `GlobalVariable`,
+    /// so they must not be called on other kinds of globals.
+    fn is_global_variable(self) -> bool {
+        !unsafe { LLVMIsAGlobalVariable(self.as_value_ref()) }.is_null()
+    }
+
+    /// Determines whether this global is thread local.
+    ///
+    /// Always returns `false` for globals which are not global variables, such as functions.
     pub fn is_thread_local(self) -> bool {
+        if !self.is_global_variable() {
+            return false;
+        }
+
         unsafe { LLVMIsThreadLocal(self.as_value_ref()) == 1 }
     }
 
     // TODOC: Setting this to true is the same as setting GeneralDynamicTLSModel
+    /// Sets whether this global is thread local.
+    ///
+    /// This has no effect on globals which are not global variables, such as functions.
     pub fn set_thread_local(self, is_thread_local: bool) {
+        if !self.is_global_variable() {
+            return;
+        }
+
         unsafe { LLVMSetThreadLocal(self.as_value_ref(), is_thread_local as i32) }
     }
 
+    /// Gets the thread local storage mode of this global.
+    ///
+    /// Always returns `None` for globals which are not global variables, such as functions.
     pub fn get_thread_local_mode(self) -> Option<ThreadLocalMode> {
+        if !self.is_global_variable() {
+            return None;
+        }
+
         let thread_local_mode = unsafe { LLVMGetThreadLocalMode(self.as_value_ref()) };
 
         ThreadLocalMode::new(thread_local_mode)
@@ -126,7 +155,14 @@ impl<'ctx> GlobalValue<'ctx> {
 
     // REVIEW: Does this have any bad behavior if it isn't thread local or just a noop?
     // or should it call self.set_thread_local(true)?
+    /// Sets the thread local storage mode of this global.
+    ///
+    /// This has no effect on globals which are not global variables, such as functions.
     pub fn set_thread_local_mode(self, thread_local_mode: Option<ThreadLocalMode>) {
+        if !self.is_global_variable() {
+            return;
+        }
+
         let thread_local_mode = match thread_local_mode {
             Some(mode) => mode.as_llvm_mode(),
             None => LLVMThreadLocalMode::LLVMNotThreadLocal,

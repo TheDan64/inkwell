@@ -1508,6 +1508,15 @@ fn test_function_value_to_global_to_pointer() {
 
     assert_eq!(fn_global_value.get_dll_storage_class(), DLLStorageClass::Export);
     assert!(fn_global_value.get_thread_local_mode().is_none());
+    assert!(!fn_global_value.is_thread_local());
+
+    // Functions can't be thread local: these must not reach LLVM (which would
+    // cast the function to a GlobalVariable) and must leave the function unchanged.
+    fn_global_value.set_thread_local(true);
+    fn_global_value.set_thread_local_mode(Some(ThreadLocalMode::InitialExecTLSModel));
+
+    assert!(!fn_global_value.is_thread_local());
+    assert!(fn_global_value.get_thread_local_mode().is_none());
     assert_eq!(fn_global_value.get_visibility(), GlobalVisibility::Default);
 
     let fn_ptr_value = fn_global_value.as_pointer_value();
