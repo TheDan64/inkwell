@@ -11,23 +11,23 @@ use llvm_sys::{
     },
 };
 
-use std::{ffi::CStr, ptr::NonNull};
+use std::{ffi::CStr, marker::PhantomData, ptr::NonNull};
 
 use crate::support::assert_niche;
 use crate::types::AnyTypeEnum;
 
 // SubTypes: Attribute<Enum>, Attribute<String>
-// REVIEW: Should Attributes have a 'ctx lifetime?
 /// Functions, function parameters, and return types can have `Attribute`s to indicate
 /// how they should be treated by optimizations and code generation.
 #[repr(transparent)]
 #[derive(Clone, Copy)]
-pub struct Attribute {
+pub struct Attribute<'ctx> {
     pub(crate) attribute: NonNull<LLVMOpaqueAttributeRef>,
+    _marker: PhantomData<&'ctx ()>,
 }
 const _: () = assert_niche::<Attribute>();
 
-impl std::fmt::Debug for Attribute {
+impl std::fmt::Debug for Attribute<'_> {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         if self.is_string() {
             return f
@@ -63,9 +63,9 @@ impl std::fmt::Debug for Attribute {
     }
 }
 
-impl Eq for Attribute {}
+impl Eq for Attribute<'_> {}
 
-impl PartialEq<Self> for Attribute {
+impl PartialEq<Self> for Attribute<'_> {
     fn eq(&self, other: &Self) -> bool {
         if self.is_enum() && other.is_enum() {
             return self.get_enum_kind_id() == other.get_enum_kind_id()
@@ -88,7 +88,7 @@ impl PartialEq<Self> for Attribute {
     }
 }
 
-impl Attribute {
+impl<'ctx> Attribute<'ctx> {
     /// Creates a new [Attribute] from a raw pointer.
     ///
     /// # Safety
@@ -99,6 +99,7 @@ impl Attribute {
 
         Attribute {
             attribute: unsafe { NonNull::new_unchecked(attribute) },
+            _marker: PhantomData,
         }
     }
 
@@ -319,7 +320,7 @@ impl Attribute {
     /// assert_eq!(type_attribute.get_type_value(), any_type);
     /// assert_ne!(type_attribute.get_type_value(), context.i64_type().as_any_type_enum());
     /// ```
-    pub fn get_type_value(&self) -> AnyTypeEnum<'_> {
+    pub fn get_type_value(&self) -> AnyTypeEnum<'ctx> {
         assert!(self.is_type()); // FIXME: SubTypes
 
         unsafe { AnyTypeEnum::new(LLVMGetTypeAttributeValue(self.as_mut_ptr())) }
