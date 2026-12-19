@@ -372,11 +372,17 @@ impl ContextImpl {
         }
     }
 
-    fn create_enum_attribute(&self, kind_id: u32, val: u64) -> Attribute {
+    /// # Safety
+    ///
+    /// `'ctx` is chosen by the caller: it must not outlive this context.
+    unsafe fn create_enum_attribute<'ctx>(&self, kind_id: u32, val: u64) -> Attribute<'ctx> {
         unsafe { Attribute::new(LLVMCreateEnumAttribute(self.as_mut_ptr(), kind_id, val)) }
     }
 
-    fn create_string_attribute(&self, key: &str, val: &str) -> Attribute {
+    /// # Safety
+    ///
+    /// `'ctx` is chosen by the caller: it must not outlive this context.
+    unsafe fn create_string_attribute<'ctx>(&self, key: &str, val: &str) -> Attribute<'ctx> {
         unsafe {
             Attribute::new(LLVMCreateStringAttribute(
                 self.as_mut_ptr(),
@@ -388,7 +394,8 @@ impl ContextImpl {
         }
     }
 
-    fn create_type_attribute(&self, kind_id: u32, type_ref: AnyTypeEnum) -> Attribute {
+    // The lifetime is the one of `type_ref`, a type of this context.
+    fn create_type_attribute<'ctx>(&self, kind_id: u32, type_ref: AnyTypeEnum<'ctx>) -> Attribute<'ctx> {
         unsafe {
             Attribute::new(LLVMCreateTypeAttribute(
                 self.as_mut_ptr(),
@@ -1270,8 +1277,9 @@ impl Context {
     /// assert!(enum_attribute.is_enum());
     /// ```
     #[inline]
-    pub fn create_enum_attribute(&self, kind_id: u32, val: u64) -> Attribute {
-        self.context.create_enum_attribute(kind_id, val)
+    pub fn create_enum_attribute(&self, kind_id: u32, val: u64) -> Attribute<'_> {
+        // SAFETY: the attribute is bound to the borrow of this `Context`.
+        unsafe { self.context.create_enum_attribute(kind_id, val) }
     }
 
     /// Creates a string `Attribute` in this `Context`.
@@ -1287,8 +1295,9 @@ impl Context {
     /// assert!(string_attribute.is_string());
     /// ```
     #[inline]
-    pub fn create_string_attribute(&self, key: &str, val: &str) -> Attribute {
-        self.context.create_string_attribute(key, val)
+    pub fn create_string_attribute(&self, key: &str, val: &str) -> Attribute<'_> {
+        // SAFETY: the attribute is bound to the borrow of this `Context`.
+        unsafe { self.context.create_string_attribute(key, val) }
     }
 
     /// Create an enum `Attribute` with an `AnyTypeEnum` attached to it.
@@ -1312,7 +1321,7 @@ impl Context {
     /// assert_ne!(type_attribute.get_type_value(), context.i64_type().as_any_type_enum());
     /// ```
     #[inline]
-    pub fn create_type_attribute(&self, kind_id: u32, type_ref: AnyTypeEnum) -> Attribute {
+    pub fn create_type_attribute<'ctx>(&'ctx self, kind_id: u32, type_ref: AnyTypeEnum<'ctx>) -> Attribute<'ctx> {
         self.context.create_type_attribute(kind_id, type_ref)
     }
 
@@ -2124,8 +2133,9 @@ impl<'ctx> ContextRef<'ctx> {
     /// assert!(enum_attribute.is_enum());
     /// ```
     #[inline]
-    pub fn create_enum_attribute(&self, kind_id: u32, val: u64) -> Attribute {
-        self.context.create_enum_attribute(kind_id, val)
+    pub fn create_enum_attribute(&self, kind_id: u32, val: u64) -> Attribute<'ctx> {
+        // SAFETY: `'ctx` is the lifetime of the context this `ContextRef` refers to.
+        unsafe { self.context.create_enum_attribute(kind_id, val) }
     }
 
     /// Creates a string `Attribute` in this `Context`.
@@ -2141,8 +2151,9 @@ impl<'ctx> ContextRef<'ctx> {
     /// assert!(string_attribute.is_string());
     /// ```
     #[inline]
-    pub fn create_string_attribute(&self, key: &str, val: &str) -> Attribute {
-        self.context.create_string_attribute(key, val)
+    pub fn create_string_attribute(&self, key: &str, val: &str) -> Attribute<'ctx> {
+        // SAFETY: `'ctx` is the lifetime of the context this `ContextRef` refers to.
+        unsafe { self.context.create_string_attribute(key, val) }
     }
 
     /// Create an enum `Attribute` with an `AnyTypeEnum` attached to it.
@@ -2166,7 +2177,7 @@ impl<'ctx> ContextRef<'ctx> {
     /// assert_ne!(type_attribute.get_type_value(), context.i64_type().as_any_type_enum());
     /// ```
     #[inline]
-    pub fn create_type_attribute(&self, kind_id: u32, type_ref: AnyTypeEnum) -> Attribute {
+    pub fn create_type_attribute(&self, kind_id: u32, type_ref: AnyTypeEnum<'ctx>) -> Attribute<'ctx> {
         self.context.create_type_attribute(kind_id, type_ref)
     }
 

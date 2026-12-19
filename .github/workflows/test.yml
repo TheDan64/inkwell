@@ -97,6 +97,9 @@ jobs:
         cargo run --example kaleidoscope --features llvm${{ matrix.llvm-version[1] }} --verbose -- --dl --dp --dc -e "(1 + 2 + 3) / (2 + 3)"
         cargo run --example jit --features llvm${{ matrix.llvm-version[1] }} --verbose
         cargo run --example jit --features llvm${{ matrix.llvm-version[1] }} --verbose --release
+    - name: Run the ORC2 example (LLVM >= 18)
+      if: ${{ matrix.llvm-version[0] >= 18 }}
+      run: cargo run --example orc2 --features llvm${{ matrix.llvm-version[1] }} --verbose
   doc:
     name: Documentation
     runs-on: ubuntu-latest

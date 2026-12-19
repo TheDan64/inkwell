@@ -1242,7 +1242,7 @@ impl<'ctx> Module<'ctx> {
 
     /// Gets the `Comdat` associated with a particular name. If it does not exist, it will be created.
     /// A new `Comdat` defaults to a kind of `ComdatSelectionKind::Any`.
-    pub fn get_or_insert_comdat(&self, name: &str) -> Comdat {
+    pub fn get_or_insert_comdat(&self, name: &str) -> Comdat<'ctx> {
         use llvm_sys::comdat::LLVMGetOrInsertComdat;
 
         let c_string = to_c_str(name);
