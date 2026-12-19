@@ -106,6 +106,23 @@ llvm21-1-prefer-static = ["llvm21-1", "llvm-sys-211/prefer-static"]
 llvm22-1-prefer-static = ["llvm22-1", "llvm-sys-221/prefer-static"]
 llvm23-1-prefer-static = ["llvm23-1", "llvm-sys-231/prefer-static"]
 
+# Enable llvm-sys's `disable-alltargets-init`; required whenever another crate enables it there.
+# Removes `Target::initialize_native` and `Target::initialize_all`.
+disable-alltargets-init = [
+    "llvm-sys-120?/disable-alltargets-init",
+    "llvm-sys-130?/disable-alltargets-init",
+    "llvm-sys-140?/disable-alltargets-init",
+    "llvm-sys-150?/disable-alltargets-init",
+    "llvm-sys-160?/disable-alltargets-init",
+    "llvm-sys-170?/disable-alltargets-init",
+    "llvm-sys-181?/disable-alltargets-init",
+    "llvm-sys-191?/disable-alltargets-init",
+    "llvm-sys-201?/disable-alltargets-init",
+    "llvm-sys-211?/disable-alltargets-init",
+    "llvm-sys-221?/disable-alltargets-init",
+    "llvm-sys-231?/disable-alltargets-init",
+]
+
 # Don't force linking to libffi on non-windows platforms. Without this feature
 # inkwell always links to libffi on non-windows platforms.
 no-libffi-linking = []

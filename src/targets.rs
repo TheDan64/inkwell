@@ -809,6 +809,13 @@ impl Target {
         }
     }
 
+    /// Initializes the native target (the architecture LLVM was built to run on), as configured by
+    /// `config`.
+    ///
+    /// Not available with the `disable-alltargets-init` feature (llvm-sys does not build the
+    /// wrappers it needs then); initialize the target directly instead, e.g. with
+    /// `Target::initialize_x86`.
+    #[cfg(not(feature = "disable-alltargets-init"))]
     pub fn initialize_native(config: &InitializationConfig) -> Result<(), String> {
         use llvm_sys::target::{
             LLVM_InitializeNativeAsmParser, LLVM_InitializeNativeAsmPrinter, LLVM_InitializeNativeDisassembler,
@@ -855,6 +862,12 @@ impl Target {
         Ok(())
     }
 
+    /// Initializes every target LLVM was built with, as configured by `config`.
+    ///
+    /// Not available with the `disable-alltargets-init` feature (llvm-sys does not build the
+    /// wrappers it needs then); initialize the targets directly instead, e.g. with
+    /// `Target::initialize_x86`.
+    #[cfg(not(feature = "disable-alltargets-init"))]
     pub fn initialize_all(config: &InitializationConfig) {
         use llvm_sys::target::{
             LLVM_InitializeAllAsmParsers, LLVM_InitializeAllAsmPrinters, LLVM_InitializeAllDisassemblers,

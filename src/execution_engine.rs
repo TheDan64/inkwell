@@ -18,7 +18,9 @@ use crate::memory_manager::{
 };
 use crate::module::Module;
 use crate::support::{LLVMString, to_c_str};
-use crate::targets::{CodeModel, InitializationConfig, Target, TargetMachineRef};
+use crate::targets::{CodeModel, TargetMachineRef};
+#[cfg(not(feature = "disable-alltargets-init"))]
+use crate::targets::{InitializationConfig, Target};
 use crate::values::{AnyValue, AsValueRef, FunctionValue, GenericValue};
 
 use llvm_sys::LLVMModule;
@@ -270,6 +272,9 @@ impl<'ctx> ExecutionEngine<'ctx> {
         module: LLVMModuleRef,
         create: impl FnOnce(*mut LLVMExecutionEngineRef, *mut *mut ::libc::c_char) -> LLVMBool,
     ) -> Result<Self, LLVMString> {
+        // With `disable-alltargets-init` there is no `initialize_native`: the caller initializes
+        // the native target (see the feature in Cargo.toml).
+        #[cfg(not(feature = "disable-alltargets-init"))]
         if let Err(mut err_string) = Target::initialize_native(&InitializationConfig::default()) {
             // The module is ours whether or not an engine gets created.
             unsafe { LLVMDisposeModule(module) };
