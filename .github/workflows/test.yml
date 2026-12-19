@@ -86,6 +86,8 @@ jobs:
         bins: cargo-nextest
     - name: cargo clippy
       run: cargo clippy --tests --features llvm${{ matrix.llvm-version[1] }} -- -D warnings
+    - name: cargo clippy with disable-alltargets-init
+      run: cargo clippy --lib --features llvm${{ matrix.llvm-version[1] }},disable-alltargets-init -- -D warnings
     - name: Build
       run: cargo build --release --features llvm${{ matrix.llvm-version[1] }} --verbose
     - name: Run tests
