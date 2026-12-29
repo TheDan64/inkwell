@@ -77,6 +77,20 @@ fn test_type_attribute() {
 }
 
 #[test]
+fn test_type_attribute_lifetime() {
+    use inkwell::types::{AnyType, AnyTypeEnum};
+
+    fn wrap_and_unwrap_sret<'ctx>(ctx: &'ctx Context) -> AnyTypeEnum<'ctx> {
+        let sret_id = Attribute::get_named_enum_kind_id("sret");
+        let attr = ctx.create_type_attribute(sret_id, ctx.i32_type().as_any_type_enum());
+        attr.get_type_value()
+    }
+
+    let context = Context::create();
+    assert_eq!(wrap_and_unwrap_sret(&context), context.i32_type().as_any_type_enum());
+}
+
+#[test]
 #[allow(deprecated)]
 fn test_attributes_on_function_values() {
     let context = Context::create();

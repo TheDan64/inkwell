@@ -289,7 +289,7 @@ impl<'ctx> FunctionValue<'ctx> {
     /// fn_value.add_attribute(AttributeLoc::Return, string_attribute);
     /// fn_value.add_attribute(AttributeLoc::Return, enum_attribute);
     /// ```
-    pub fn add_attribute(self, loc: AttributeLoc, attribute: Attribute) {
+    pub fn add_attribute(self, loc: AttributeLoc, attribute: Attribute<'ctx>) {
         unsafe { LLVMAddAttributeAtIndex(self.as_value_ref(), loc.get_index(), attribute.as_mut_ptr()) }
     }
 
@@ -339,14 +339,14 @@ impl<'ctx> FunctionValue<'ctx> {
     ///
     /// assert_eq!(fn_value.attributes(AttributeLoc::Return), vec![string_attribute, enum_attribute]);
     /// ```
-    pub fn attributes(self, loc: AttributeLoc) -> Vec<Attribute> {
+    pub fn attributes(self, loc: AttributeLoc) -> Vec<Attribute<'ctx>> {
         use llvm_sys::core::LLVMGetAttributesAtIndex;
         use std::mem::{ManuallyDrop, MaybeUninit};
 
         let count = self.count_attributes(loc) as usize;
 
         // initialize a vector, but leave each element uninitialized
-        let mut attribute_refs: Vec<MaybeUninit<Attribute>> = vec![MaybeUninit::uninit(); count];
+        let mut attribute_refs: Vec<MaybeUninit<Attribute<'ctx>>> = vec![MaybeUninit::uninit(); count];
 
         // Safety: relies on `Attribute` having the same in-memory representation as `LLVMAttributeRef`
         unsafe {
@@ -363,7 +363,7 @@ impl<'ctx> FunctionValue<'ctx> {
             let mut attribute_refs = ManuallyDrop::new(attribute_refs);
 
             Vec::from_raw_parts(
-                attribute_refs.as_mut_ptr() as *mut Attribute,
+                attribute_refs.as_mut_ptr() as *mut Attribute<'ctx>,
                 attribute_refs.len(),
                 attribute_refs.capacity(),
             )
@@ -441,7 +441,7 @@ impl<'ctx> FunctionValue<'ctx> {
     /// assert_eq!(fn_value.get_enum_attribute(AttributeLoc::Return, 1), Some(enum_attribute));
     /// ```
     // SubTypes: -> Option<Attribute<Enum>>
-    pub fn get_enum_attribute(self, loc: AttributeLoc, kind_id: u32) -> Option<Attribute> {
+    pub fn get_enum_attribute(self, loc: AttributeLoc, kind_id: u32) -> Option<Attribute<'ctx>> {
         let ptr = unsafe { LLVMGetEnumAttributeAtIndex(self.as_value_ref(), loc.get_index(), kind_id) };
 
         if ptr.is_null() {
@@ -471,7 +471,7 @@ impl<'ctx> FunctionValue<'ctx> {
     /// assert_eq!(fn_value.get_string_attribute(AttributeLoc::Return, "my_key"), Some(string_attribute));
     /// ```
     // SubTypes: -> Option<Attribute<String>>
-    pub fn get_string_attribute(self, loc: AttributeLoc, key: &str) -> Option<Attribute> {
+    pub fn get_string_attribute(self, loc: AttributeLoc, key: &str) -> Option<Attribute<'ctx>> {
         let ptr = unsafe {
             LLVMGetStringAttributeAtIndex(
                 self.as_value_ref(),
