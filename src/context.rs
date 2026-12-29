@@ -372,11 +372,11 @@ impl ContextImpl {
         }
     }
 
-    fn create_enum_attribute(&self, kind_id: u32, val: u64) -> Attribute {
+    fn create_enum_attribute<'ctx>(&self, kind_id: u32, val: u64) -> Attribute<'ctx> {
         unsafe { Attribute::new(LLVMCreateEnumAttribute(self.as_mut_ptr(), kind_id, val)) }
     }
 
-    fn create_string_attribute(&self, key: &str, val: &str) -> Attribute {
+    fn create_string_attribute<'ctx>(&self, key: &str, val: &str) -> Attribute<'ctx> {
         unsafe {
             Attribute::new(LLVMCreateStringAttribute(
                 self.as_mut_ptr(),
@@ -388,7 +388,7 @@ impl ContextImpl {
         }
     }
 
-    fn create_type_attribute(&self, kind_id: u32, type_ref: AnyTypeEnum) -> Attribute {
+    fn create_type_attribute<'ctx>(&self, kind_id: u32, type_ref: AnyTypeEnum<'ctx>) -> Attribute<'ctx> {
         unsafe {
             Attribute::new(LLVMCreateTypeAttribute(
                 self.as_mut_ptr(),
@@ -1270,7 +1270,7 @@ impl Context {
     /// assert!(enum_attribute.is_enum());
     /// ```
     #[inline]
-    pub fn create_enum_attribute(&self, kind_id: u32, val: u64) -> Attribute {
+    pub fn create_enum_attribute(&self, kind_id: u32, val: u64) -> Attribute<'_> {
         self.context.create_enum_attribute(kind_id, val)
     }
 
@@ -1287,7 +1287,7 @@ impl Context {
     /// assert!(string_attribute.is_string());
     /// ```
     #[inline]
-    pub fn create_string_attribute(&self, key: &str, val: &str) -> Attribute {
+    pub fn create_string_attribute(&self, key: &str, val: &str) -> Attribute<'_> {
         self.context.create_string_attribute(key, val)
     }
 
@@ -1312,7 +1312,7 @@ impl Context {
     /// assert_ne!(type_attribute.get_type_value(), context.i64_type().as_any_type_enum());
     /// ```
     #[inline]
-    pub fn create_type_attribute(&self, kind_id: u32, type_ref: AnyTypeEnum) -> Attribute {
+    pub fn create_type_attribute<'ctx>(&'ctx self, kind_id: u32, type_ref: AnyTypeEnum<'ctx>) -> Attribute<'ctx> {
         self.context.create_type_attribute(kind_id, type_ref)
     }
 
@@ -2124,7 +2124,7 @@ impl<'ctx> ContextRef<'ctx> {
     /// assert!(enum_attribute.is_enum());
     /// ```
     #[inline]
-    pub fn create_enum_attribute(&self, kind_id: u32, val: u64) -> Attribute {
+    pub fn create_enum_attribute(&self, kind_id: u32, val: u64) -> Attribute<'ctx> {
         self.context.create_enum_attribute(kind_id, val)
     }
 
@@ -2141,7 +2141,7 @@ impl<'ctx> ContextRef<'ctx> {
     /// assert!(string_attribute.is_string());
     /// ```
     #[inline]
-    pub fn create_string_attribute(&self, key: &str, val: &str) -> Attribute {
+    pub fn create_string_attribute(&self, key: &str, val: &str) -> Attribute<'ctx> {
         self.context.create_string_attribute(key, val)
     }
 
@@ -2166,7 +2166,7 @@ impl<'ctx> ContextRef<'ctx> {
     /// assert_ne!(type_attribute.get_type_value(), context.i64_type().as_any_type_enum());
     /// ```
     #[inline]
-    pub fn create_type_attribute(&self, kind_id: u32, type_ref: AnyTypeEnum) -> Attribute {
+    pub fn create_type_attribute(&self, kind_id: u32, type_ref: AnyTypeEnum<'ctx>) -> Attribute<'ctx> {
         self.context.create_type_attribute(kind_id, type_ref)
     }
 
