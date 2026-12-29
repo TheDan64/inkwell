@@ -27,5 +27,7 @@
 
 <!--- Go over all the following points, and put an `x` in all the boxes that apply -->
 <!--- If you're unsure about any of these, don't hesitate to ask. We're here to help! -->
+<!--- Any PR suspected of LLM generated code without attribution will be rejected without hesitation. Please be honest. -->
 
 - [ ] I have read the [Contributing Guide](https://github.com/TheDan64/inkwell/blob/master/.github/CONTRIBUTING.md)
+- [ ] All commits (if any) which are LLM generated contain a 'Co-Authored-By' or similar attribute
