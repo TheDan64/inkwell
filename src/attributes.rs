@@ -19,6 +19,35 @@ use crate::types::AnyTypeEnum;
 // SubTypes: Attribute<Enum>, Attribute<String>
 /// Functions, function parameters, and return types can have `Attribute`s to indicate
 /// how they should be treated by optimizations and code generation.
+///
+/// Attributes are uniqued in, and owned by, the `Context` they were created in, so an
+/// `Attribute` cannot outlive it:
+///
+/// ```compile_fail
+/// use inkwell::context::Context;
+///
+/// let attribute = {
+///     let context = Context::create();
+///     context.create_string_attribute("key", "value")
+/// };
+/// attribute.get_string_value();
+/// ```
+///
+/// The same holds for the type inside a type attribute, which
+/// [`get_type_value`](Self::get_type_value) hands back:
+///
+/// ```compile_fail
+/// use inkwell::attributes::Attribute;
+/// use inkwell::context::Context;
+///
+/// let context = Context::create();
+/// let kind_id = Attribute::get_named_enum_kind_id("sret");
+/// let attribute = {
+///     let other_context = Context::create();
+///     context.create_type_attribute(kind_id, other_context.i32_type().into())
+/// };
+/// attribute.get_type_value();
+/// ```
 #[repr(transparent)]
 #[derive(Clone, Copy)]
 pub struct Attribute<'ctx> {

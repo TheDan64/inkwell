@@ -2,6 +2,7 @@
 // https://llvm.org/doxygen/IR_2Comdat_8h_source.html
 // https://stackoverflow.com/questions/1834597/what-is-the-comdat-section-used-for
 
+use std::marker::PhantomData;
 use std::ptr::NonNull;
 
 use llvm_sys::LLVMComdat;
@@ -32,12 +33,26 @@ pub enum ComdatSelectionKind {
 }
 
 /// A `Comdat` determines how to resolve duplicate sections when linking.
+///
+/// Like global values, a `Comdat` belongs to a module of a `Context` and cannot outlive the
+/// context:
+///
+/// ```compile_fail
+/// use inkwell::context::Context;
+///
+/// let comdat = {
+///     let context = Context::create();
+///     let module = context.create_module("m");
+///     module.get_or_insert_comdat("c")
+/// };
+/// comdat.get_selection_kind();
+/// ```
 #[repr(transparent)]
 #[derive(Debug, PartialEq, Eq, Copy, Clone)]
-pub struct Comdat(pub(crate) NonNull<LLVMComdat>);
-const _: () = assert_niche::<Comdat>();
+pub struct Comdat<'ctx>(pub(crate) NonNull<LLVMComdat>, PhantomData<&'ctx ()>);
+const _: () = assert_niche::<Comdat<'static>>();
 
-impl Comdat {
+impl<'ctx> Comdat<'ctx> {
     /// Creates a new [Comdat] type from an [LLVMComdatRef].
     ///
     /// # Safety
@@ -46,7 +61,7 @@ impl Comdat {
     pub unsafe fn new(comdat: LLVMComdatRef) -> Self {
         debug_assert!(!comdat.is_null());
 
-        Comdat(unsafe { NonNull::new_unchecked(comdat) })
+        Comdat(unsafe { NonNull::new_unchecked(comdat) }, PhantomData)
     }
 
     /// Acquires the underlying raw pointer belonging to this `Comdat` type.
